@@ -13,7 +13,7 @@ import { miniMaxErrorMiddleware } from './minimax-errors.js';
 import { createAnthropic } from '@ai-sdk/anthropic';
 import { wrapLanguageModel, type LanguageModel, type LanguageModelMiddleware } from 'ai';
 import { EnvVarNotFoundError, referencedEnvVars, resolveEnvVars } from '@/core/config/env-resolver.js';
-import { MINIMAX_DEFAULT_MODEL, MINIMAX_FLASH_EFFORTS, MINIMAX_PROVIDER, miniMaxOpenAiBaseUrl } from '@/core/model/minimax.js';
+import { MINIMAX_DEFAULT_MODEL, MINIMAX_REASONING_EFFORTS, MINIMAX_PROVIDER, miniMaxOpenAiBaseUrl } from '@/core/model/minimax.js';
 import {
   ModelConfigInvalidError,
   ModelCredentialUnresolvedError,
@@ -187,15 +187,16 @@ export class ModelRegistry {
       options?.headers,
     );
     const middleware: LanguageModelMiddleware[] = [createRetryMiddleware(this.retryPolicy, options?.retryObserver)];
-    const miniMaxFlash = provider === MINIMAX_PROVIDER && config.model === MINIMAX_DEFAULT_MODEL;
-    if (miniMaxFlash && config.reasoning_effort
-      && !(MINIMAX_FLASH_EFFORTS as readonly string[]).includes(config.reasoning_effort)) {
+    const miniMaxSupportsEffort = provider === MINIMAX_PROVIDER
+      && (config.model === MINIMAX_DEFAULT_MODEL || config.model === 'MiniMax-M4');
+    if (miniMaxSupportsEffort && config.reasoning_effort
+      && !(MINIMAX_REASONING_EFFORTS as readonly string[]).includes(config.reasoning_effort)) {
       throw new ModelConfigInvalidError(config.name, Array.from(this.models.keys()),
-        `MiniMax-M3.1-Flash reasoning effort must be one of: ${MINIMAX_FLASH_EFFORTS.join(', ')}.`);
+        `${config.model} reasoning effort must be one of: ${MINIMAX_REASONING_EFFORTS.join(', ')}.`);
     }
-    // Flash accepts effort; older MiniMax models keep their existing defaults.
-    if (config.reasoning_effort && provider !== 'anthropic' && (provider !== MINIMAX_PROVIDER || miniMaxFlash)) {
-      middleware.push(createReasoningEffortMiddleware(config.reasoning_effort, miniMaxFlash ? 'minimax' : 'openai'));
+    // M4 and Flash accept effort. Older MiniMax models keep their existing defaults.
+    if (config.reasoning_effort && provider !== 'anthropic' && (provider !== MINIMAX_PROVIDER || miniMaxSupportsEffort)) {
+      middleware.push(createReasoningEffortMiddleware(config.reasoning_effort, miniMaxSupportsEffort ? 'minimax' : 'openai'));
     }
     const wrapped = wrapLanguageModel({ model: base, middleware });
     // Record the id the provider will actually be addressed with, so a turn can

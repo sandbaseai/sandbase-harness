@@ -1,6 +1,6 @@
 export const MINIMAX_PROVIDER = 'minimax' as const;
 export const MINIMAX_DEFAULT_MODEL = 'MiniMax-M3.1-Flash';
-export const MINIMAX_FLASH_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
+export const MINIMAX_REASONING_EFFORTS = ['low', 'medium', 'high', 'xhigh', 'max'] as const;
 
 export const MINIMAX_MODELS = [
   {
@@ -8,6 +8,14 @@ export const MINIMAX_MODELS = [
     context_window: 1_000_000,
     max_output_tokens: 524_288,
     pricing_usd_per_million_tokens: { input: 0.15, output: 0.6, cache_read: 0.015, cache_write: null },
+    input_modalities: ['text', 'image', 'video'],
+    thinking: ['adaptive'],
+  },
+  {
+    model_id: 'MiniMax-M4',
+    context_window: 1_000_000,
+    max_output_tokens: 262_144,
+    pricing_usd_per_million_tokens: { input: 0.8, output: 3.1, cache_read: 0.05, cache_write: null },
     input_modalities: ['text', 'image', 'video'],
     thinking: ['adaptive'],
   },
