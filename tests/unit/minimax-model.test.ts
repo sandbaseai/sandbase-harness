@@ -57,8 +57,8 @@ describe('MiniMax settings to SDK requests', () => {
     return registry.createModel(reference) as CurrentModel;
   }
 
-  it('offers only Flash first and M3 while reporting Flash capabilities', () => {
-    expect(MINIMAX_MODELS.map((entry) => entry.model_id)).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M3']);
+  it('offers M4 alongside Flash and M3 while keeping the Flash default', () => {
+    expect(MINIMAX_MODELS.map((entry) => entry.model_id)).toEqual(['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3']);
     expect(MINIMAX_MODELS[0]).toMatchObject({
       context_window: 1_000_000,
       max_output_tokens: 524_288,
@@ -66,7 +66,7 @@ describe('MiniMax settings to SDK requests', () => {
       pricing_usd_per_million_tokens: { input: 0.15, output: 0.6, cache_read: 0.015, cache_write: null },
     });
     expect(describeSettingsAdapters().model.find((entry) => entry.id === 'minimax')?.options_schema).toMatchObject({
-      properties: { model: { default: 'MiniMax-M3.1-Flash', enum: ['MiniMax-M3.1-Flash', 'MiniMax-M3'] } },
+      properties: { model: { default: 'MiniMax-M3.1-Flash', enum: ['MiniMax-M3.1-Flash', 'MiniMax-M4', 'MiniMax-M3'] } },
     });
   });
 
@@ -106,6 +106,16 @@ describe('MiniMax settings to SDK requests', () => {
   it.each(['low', 'medium', 'high', 'xhigh', 'max'])('serializes Flash effort %s', async (effort) => {
     await model({ reasoning_effort: effort }).doGenerate({ prompt });
     expect(requests[0].body.reasoning_effort).toBe(effort);
+  });
+
+  it.each(['low', 'medium', 'high', 'xhigh', 'max'])('serializes M4 effort %s', async (effort) => {
+    await model({ model: 'MiniMax-M4', reasoning_effort: effort }).doGenerate({ prompt });
+    expect(requests[0].body).toMatchObject({ model: 'MiniMax-M4', reasoning_effort: effort });
+  });
+
+  it('rejects unsupported M4 effort before sending a request', () => {
+    expect(() => model({ model: 'MiniMax-M4', reasoning_effort: 'none' })).toThrow(/MiniMax-M4 reasoning effort/);
+    expect(requests).toHaveLength(0);
   });
 
   it('rejects unsupported Flash effort before sending a request', () => {
