@@ -34,6 +34,7 @@ export type SandboxProviderType =
   | 'docker'
   | 'kubernetes'
   | 'self_hosted'
+  | 'floo'
   // eslint-disable-next-line @typescript-eslint/ban-types
   | (string & {});
 
@@ -43,6 +44,7 @@ export const SHIPPED_SANDBOX_PROVIDER_TYPES = [
   'docker',
   'kubernetes',
   'self_hosted',
+  'floo',
 ] as const;
 
 // ============================================================
