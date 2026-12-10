@@ -248,6 +248,29 @@ kubectl delete pods -n agent-sandboxes \
   Pods honor per-Environment `resources` limits, but nothing constrains total
   namespace usage or egress by default.
 
+## Floo Sandboxes
+
+The `floo` backend runs each session in an isolated micro-VM on
+[Floo](https://getfloo.com) instead of on this host, so untrusted agent code
+needs no local Docker daemon or cluster. A sandbox's files live in a Floo
+workspace and a micro-VM attaches while a command runs.
+
+Set a Floo API key in the runtime environment and the backend registers
+itself; without a key it stays unregistered and selecting it fails loud
+rather than downgrading to `local`:
+
+```bash
+export FLOO_KEY='...'        # or FLOO_API_KEY
+export FLOO_ORG_ID='...'     # only for a person's key acting in an org
+```
+
+Then select it per Environment with `sandbox_provider: "floo"`. The default
+image is the same published reference image the `docker` backend uses;
+`config.image` overrides it, and per-Environment `resources` limits map to
+the sandbox size. A `limited` network policy is not enforced by this
+backend yet and is reported as a capability gap, as with `kubernetes` and
+`self_hosted`. Floo offers a 7-day free trial.
+
 ## Self-hosted Environment Workers
 
 Self-hosted environments let the control runtime keep metadata while another

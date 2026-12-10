@@ -5,12 +5,14 @@ import { KubernetesSandboxProvider, isKubernetesAvailable, type KubernetesProvid
 import { SandboxProviderRegistry } from '../../sandbox/registry.js';
 import { SelfHostedSandboxProvider, WorkQueue } from '../../sandbox/self-hosted-provider.js';
 import { SessionWorkQueue } from '../../sandbox/session-work-queue.js';
+import { FlooSandboxProvider, isFlooConfigured } from '../../sandbox/floo-provider.js';
 
 export interface RuntimeSandboxBootstrapOptions {
   db: Database;
   dataDir: string;
   dockerAvailable?: () => boolean;
   kubernetesAvailable?: () => boolean;
+  flooConfigured?: () => boolean;
   /** Sink for cluster-side failures (e.g. a Pod that could not be deleted). */
   logger?: KubernetesProviderLogger;
 }
@@ -22,6 +24,7 @@ export interface RuntimeSandboxBootstrapResult {
   sessionWorkQueue: SessionWorkQueue;
   dockerAvailable: boolean;
   kubernetesAvailable: boolean;
+  flooConfigured: boolean;
 }
 
 /**
@@ -58,6 +61,13 @@ export function bootstrapRuntimeSandboxes(options: RuntimeSandboxBootstrapOption
   const sessionWorkQueue = new SessionWorkQueue(options.db);
   sandboxRegistry.register(new SelfHostedSandboxProvider(workQueue, sessionWorkQueue));
 
+  // Floo sandboxes run on Floo's infrastructure; the transport is HTTPS and
+  // the only prerequisite is an API key, so registration follows the key.
+  const flooConfigured = (options.flooConfigured ?? isFlooConfigured)();
+  if (flooConfigured) {
+    sandboxRegistry.register(new FlooSandboxProvider());
+  }
+
   return {
     sandboxProvider,
     sandboxRegistry,
@@ -65,5 +75,6 @@ export function bootstrapRuntimeSandboxes(options: RuntimeSandboxBootstrapOption
     sessionWorkQueue,
     dockerAvailable,
     kubernetesAvailable,
+    flooConfigured,
   };
 }
