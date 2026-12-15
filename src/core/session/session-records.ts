@@ -1,5 +1,6 @@
 import type { AgentDefinition } from '@/types/agent.js';
 import type { Session, SessionStatus } from '@/types/session.js';
+import { parseSqliteTimestamp } from '@/core/db/sqlite-timestamp.js';
 import { deserializeBudget } from './session-budget.js';
 
 export interface SessionRow {
@@ -45,7 +46,7 @@ export function rowToSession(row: SessionRow): Session {
     resources: JSON.parse(row.resources ?? '[]'),
     vaultIds: JSON.parse(row.vault_ids ?? '[]'),
     metadata: row.metadata ? JSON.parse(row.metadata) : undefined,
-    archivedAt: row.archived_at ? new Date(row.archived_at) : undefined,
+    archivedAt: row.archived_at ? parseSqliteTimestamp(row.archived_at) : undefined,
     sandboxType: row.sandbox_type ?? undefined,
     sandboxState: row.sandbox_state ? JSON.parse(row.sandbox_state) : undefined,
     usage: {
@@ -55,8 +56,8 @@ export function rowToSession(row: SessionRow): Session {
       cacheWriteTokens: row.usage_cache_write_tokens,
     },
     budget: deserializeBudget(row.budget),
-    createdAt: new Date(row.created_at),
-    updatedAt: new Date(row.updated_at),
-    completedAt: row.completed_at ? new Date(row.completed_at) : undefined,
+    createdAt: parseSqliteTimestamp(row.created_at),
+    updatedAt: parseSqliteTimestamp(row.updated_at),
+    completedAt: row.completed_at ? parseSqliteTimestamp(row.completed_at) : undefined,
   };
 }

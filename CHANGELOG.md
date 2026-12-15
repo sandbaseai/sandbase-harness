@@ -109,6 +109,14 @@
 
 ### Fixed
 
+- Session, event and usage timestamps read from SQLite are now parsed as UTC on
+  every host timezone. The `datetime('now')` column default stores UTC as
+  `YYYY-MM-DD HH:MM:SS` with no zone designator, which `new Date(...)` reads as
+  host-local time; on a non-UTC host `created_at` was shifted by the host
+  offset, `stats.duration_seconds` and `stats.active_seconds` clamped to `0`,
+  and `created_at[gte]` list filters returned nothing. Timestamps that already
+  carry `Z` or an offset keep their meaning.
+
 - HTTPS environment credentials inside CONNECT tunnels are now a recorded
   decision rather than an open gap: substitution happens on the proxy's
   plain-HTTP forward path, and the CONNECT gate already refuses a tunnel
