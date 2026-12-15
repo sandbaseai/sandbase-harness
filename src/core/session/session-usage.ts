@@ -13,6 +13,7 @@
  * CMA semantic for a single-threaded session.
  */
 
+import { parseSqliteTimestamp } from '@/core/db/sqlite-timestamp.js';
 import type { MonetaryAmount, SessionBudget } from '@/types/cma-protocol.js';
 import type { SessionEvent } from '@/types/session.js';
 
@@ -156,6 +157,6 @@ export function buildSessionUsageSnapshot(
  */
 function eventTimeMs(event: ActiveStatusTick, fallback: Date): number {
   const value = event.processedAt ?? event.createdAt;
-  const ms = value ? new Date(value).getTime() : Number.NaN;
+  const ms = value ? parseSqliteTimestamp(value).getTime() : Number.NaN;
   return Number.isFinite(ms) ? ms : fallback.getTime();
 }

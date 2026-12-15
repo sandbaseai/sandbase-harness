@@ -7,6 +7,7 @@
 
 import { nanoid } from 'nanoid';
 import type { Database } from '@/core/db/database.js';
+import { parseSqliteTimestamp } from '@/core/db/sqlite-timestamp.js';
 import type { SessionEvent } from '@/types/session.js';
 import type { CMAEventType, ContentBlock } from '@/types/cma-protocol.js';
 import type { AuxiliaryModelUsage } from '@/types/strategy.js';
@@ -137,8 +138,8 @@ export class EventLogger {
     return rows.map((row) => ({
       sessionId: row.session_id,
       type: row.type,
-      processedAt: row.processed_at ? new Date(row.processed_at) : null,
-      createdAt: row.created_at ? new Date(row.created_at) : null,
+      processedAt: row.processed_at ? parseSqliteTimestamp(row.processed_at) : null,
+      createdAt: row.created_at ? parseSqliteTimestamp(row.created_at) : null,
     }));
   }
 
@@ -170,8 +171,8 @@ export class EventLogger {
       sessionId: row.session_id,
       type: row.type,
       metadata: row.metadata ? (JSON.parse(row.metadata) as Record<string, unknown>) : null,
-      processedAt: row.processed_at ? new Date(row.processed_at) : null,
-      createdAt: row.created_at ? new Date(row.created_at) : null,
+      processedAt: row.processed_at ? parseSqliteTimestamp(row.processed_at) : null,
+      createdAt: row.created_at ? parseSqliteTimestamp(row.created_at) : null,
     }));
   }
 
@@ -315,7 +316,7 @@ function rowToEvent(row: EventRow): SessionEvent {
     speed: row.speed === 'fast' ? 'fast' : row.speed === 'standard' ? 'standard' : undefined,
     delegationDepth: row.delegation_depth,
     metadata: parseMetadata(row.metadata),
-    createdAt: new Date(row.created_at),
-    processedAt: row.processed_at ? new Date(row.processed_at) : undefined,
+    createdAt: parseSqliteTimestamp(row.created_at),
+    processedAt: row.processed_at ? parseSqliteTimestamp(row.processed_at) : undefined,
   };
 }
