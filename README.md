@@ -10,6 +10,14 @@
 [![CodeQL](https://github.com/sandbaseai/sandbase-harness/actions/workflows/codeql.yml/badge.svg)](https://github.com/sandbaseai/sandbase-harness/actions/workflows/codeql.yml)
 [![License](https://img.shields.io/github/license/sandbaseai/sandbase-harness)](LICENSE)
 
+<a href="https://saasisdead.si/claude-code/sandbase-harness" target="_blank" rel="noopener">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://saasisdead.si/badge/project/claude-code/sandbase-harness.svg?theme=dark" />
+    <source media="(prefers-color-scheme: light)" srcset="https://saasisdead.si/badge/project/claude-code/sandbase-harness.svg?theme=light" />
+    <img alt="Replacing Claude Code — SaaS is dead" src="https://saasisdead.si/badge/project/claude-code/sandbase-harness.svg?theme=light" height="64" />
+  </picture>
+</a>
+
 AI-readable project metadata: [llms.txt](./llms.txt) · [installation guide](./llms-install.md)
 
 A local-first runtime for AI agents. Sessions, sandboxed tools, memory,
