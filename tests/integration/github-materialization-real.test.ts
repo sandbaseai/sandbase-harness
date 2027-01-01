@@ -335,6 +335,9 @@ describe.skipIf(!hasGit)('github host primitives (real git + real filesystem)', 
  * matching `tests/integration/docker-sandbox.test.ts`.
  */
 function findLocalImage(): string | undefined {
+  // CI needs a writable workspace and /mnt/session, not just a sleep binary.
+  const configured = process.env.SANDBASE_TEST_DOCKER_IMAGE?.trim();
+  if (configured) return configured;
   try {
     const r = spawnSync('docker', ['images', '--format', '{{.Repository}}:{{.Tag}}'], {
       encoding: 'utf-8',

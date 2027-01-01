@@ -46,7 +46,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Prepare Docker integration test image
+        run: docker pull node:22-bookworm-slim
+
       - name: Run tests
+        env:
+          SANDBASE_TEST_DOCKER_IMAGE: node:22-bookworm-slim
         run: npm run test
 
   build:
